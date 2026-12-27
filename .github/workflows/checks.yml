@@ -1,0 +1,23 @@
+name: Octet checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check packages and checksums
+        run: python3 tools/package.py --verify
+      - name: Run isolated C++ tests
+        run: make tests HOSTFLAGS="-std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -Iinclude"
+      - name: Exercise both screens and the DSi icon decoder
+        run: make preview PYTHON=python3

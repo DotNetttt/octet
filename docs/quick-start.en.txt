@@ -1,0 +1,29 @@
+OCTET 2.0.1  |  Nintendo 3DS + DSiWare  |  English
+
+Choose one format on a homebrew-enabled 3DS or 2DS. Install Octet.cia
+for the HOME Menu, extract Octet-SD.zip to the SD root for the Homebrew
+Launcher, or open Octet.3ds as a CCI in a compatible emulator. If the
+host ID is unavailable, Octet remains read-only. Keep any unrelated
+installation already using title ID 000400000EC76100.
+
+L / R switches tabs. Use the D-pad or swipe the title details. A selects
+a user title, B clears the tab, Y sorts, and X reviews the selection.
+START quits. SELECT or the gear opens Settings. Language defaults to the
+console language with English as the fallback. Press A, left or right to
+change the language and accent color. Both screen backgrounds follow the
+palette and change shade with the active tab. Warnings stay red. Octet
+saves these settings on the SD card.
+
+Back up your saves first. Deleting a title can erase its saves. Octet
+does not make backups. Review every ID, then release the buttons and hold
+A + X for two seconds. Hold B to stop after the current item. Keep the SD
+card inserted and power connected. Check the results on the top screen.
+
+WARNING — RED TRIANGLE
+
+Deleting a system title can prevent the console from booting. Leave system
+titles hidden if unsure. Have a verified NAND backup and a recovery method.
+System titles are always excluded from batches. A opens a separate warning
+for one system title. Check its ID. B cancels. Only holding L + R + X for
+five seconds starts system deletion. A lock marks a protected, unreadable
+or read-only entry.

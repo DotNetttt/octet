@@ -1,0 +1,52 @@
+OCTET 2.0.1  |  Nintendo 3DS + DSiWare  |  Français
+
+Octet s’utilise sur une 3DS ou 2DS déjà configurée pour le homebrew.
+Choisis un seul format.
+
+• Octet.cia — installe le fichier avec ton installateur habituel pour
+  lancer Octet depuis le menu HOME. ID du titre 000400000EC76100.
+  Si un autre logiciel occupe cet ID, conserve-le et utilise le 3DSX.
+• Octet-SD.zip — décompresse à la racine de la SD. Dans le Homebrew
+  Launcher, ouvre /3ds/Octet/Octet.3dsx. Si l’identité de l’hôte est
+  inconnue, Octet passe en lecture seule.
+• Octet.3ds — image de cartouche au format CCI pour émulateur compatible.
+
+L / R       Nintendo 3DS / DSiWare
+Croix       Parcourir les titres. En liste, gauche et droite changent de page.
+ZL / ZR     Changer de page sur New 3DS
+Stylet      Balayer la fiche du titre de gauche à droite ou inversement
+A           Cocher ou décocher un titre utilisateur
+B           Vider la sélection de l’onglet ou revenir
+Y           Trier par taille ou par nom
+SELECT      Paramètres, également accessibles par la roue dentée
+X           Vérifier la sélection de cet onglet
+START       Quitter depuis la bibliothèque
+
+Le français est choisi si la console est en français. Sinon, Octet utilise
+l’anglais. Dans Paramètres, Langue et Couleur d’accent se changent avec A,
+gauche ou droite. La palette colore le fond des deux écrans selon l’onglet
+actif. Les alertes restent rouges. Les réglages sont conservés dans
+/3ds/Octet/options.cfg.
+
+AVANT TOUTE SUPPRESSION
+
+Fais une copie de tes sauvegardes. Une suppression peut les effacer.
+Octet ne crée aucune sauvegarde. Garde la console alimentée et la carte
+SD insérée jusqu’au bilan. Les jeux, mises à jour et DLC sont distincts.
+
+1. Coche les titres utilisateur avec A ou choisis Cocher la page.
+2. Appuie sur X. Vérifie les noms, IDs et tailles. L et R changent de page.
+   B annule avant tout effacement.
+3. Relâche les touches, puis maintiens A + X pendant deux secondes.
+4. Maintiens B pour arrêter après le titre en cours. Les suppressions déjà
+   effectuées sont définitives. Vérifie le bilan et note les codes d’erreur.
+
+ATTENTION — TRIANGLE ROUGE
+
+Supprimer un titre système peut empêcher la console de démarrer.
+Laisse les programmes système masqués en cas de doute. Conserve une
+sauvegarde NAND vérifiée et un moyen de restauration avant d’intervenir.
+Ces titres sont toujours exclus des lots. Si leur affichage est activé,
+A ouvre l’avertissement du seul titre visé. Vérifie l’ID. B annule.
+Seul le maintien de L + R + X pendant cinq secondes lance cette suppression.
+Un cadenas indique un titre protégé, illisible ou en lecture seule.

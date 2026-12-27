@@ -1,0 +1,105 @@
+BasicInfo:
+  Title: Octet
+  ProductCode: "CTR-P-OCTE"
+  Logo: Homebrew
+
+TitleInfo:
+  Category: Application
+  UniqueId: $(OCTET_ID)
+
+Option:
+  UseOnSD: true
+  EnableCrypt: false
+  EnableCompress: true
+  FreeProductCode: true
+
+AccessControlInfo:
+  DescVersion: 2
+  CoreVersion: 2
+  ReleaseKernelMajor: "02"
+  ReleaseKernelMinor: "46"
+  UseExtSaveData: false
+  MemoryType: Application
+  SystemMode: 64MB
+  SystemModeExt: Legacy
+  CpuSpeed: 268MHz
+  EnableL2Cache: false
+  CanAccessCore2: false
+  IdealProcessor: 0
+  AffinityMask: 1
+  Priority: 16
+  MaxCpu: 0x9E
+  HandleTableSize: 0x100
+  DisableDebug: false
+  EnableForceDebug: false
+  CanWriteSharedPage: false
+  CanUsePrivilegedPriority: false
+  CanUseNonAlphabetAndNumber: false
+  PermitMainFunctionArgument: true
+  CanShareDeviceMemory: false
+  RunnableOnSleep: false
+  SpecialMemoryArrange: false
+
+  # SD configuration and title metadata. No raw NAND mounts.
+  FileSystemAccess:
+    - DirectSdmc
+    - CategoryFileSystemTool
+  ServiceAccessControl:
+    - APT:U
+    - am:u
+    - cfg:u
+    - fs:USER
+    - gsp::Gpu
+    - hid:USER
+    - ir:rst
+    - ptm:u
+  MemoryMapping:
+    - 1f000000-1f5fffff:r
+  SystemCallAccess:
+    ControlMemory: 1
+    QueryMemory: 2
+    ExitProcess: 3
+    CreateThread: 8
+    ExitThread: 9
+    SleepThread: 10
+    GetThreadPriority: 11
+    GetCurrentProcessorNumber: 17
+    CreateMutex: 19
+    ReleaseMutex: 20
+    CreateEvent: 23
+    SignalEvent: 24
+    ClearEvent: 25
+    CreateMemoryBlock: 30
+    MapMemoryBlock: 31
+    UnmapMemoryBlock: 32
+    CreateAddressArbiter: 33
+    ArbitrateAddress: 34
+    CloseHandle: 35
+    WaitSynchronization1: 36
+    WaitSynchronizationN: 37
+    DuplicateHandle: 39
+    GetSystemTick: 40
+    GetHandleInfo: 41
+    GetSystemInfo: 42
+    GetProcessInfo: 43
+    ConnectToPort: 45
+    SendSyncRequest: 50
+    GetProcessId: 53
+    GetThreadId: 55
+    GetResourceLimit: 56
+    GetResourceLimitLimitValues: 57
+    GetResourceLimitCurrentValues: 58
+    Break: 60
+    OutputDebugString: 61
+
+SystemControlInfo:
+  SaveDataSize: 0KB
+  RemasterVersion: 3
+  StackSize: 0x20000
+  Dependency:
+    am: 0x0004013000001502
+    cfg: 0x0004013000001702
+    gsp: 0x0004013000001C02
+    hid: 0x0004013000001D02
+    ptm: 0x0004013000002202
+    ir: 0x0004013000003302

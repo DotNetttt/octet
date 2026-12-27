@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.3ds binary
+*.3dsx binary
+*.cia binary
+*.zip binary
+*.png binary
+*.bin binary
+*.wav binary
+*.mp3 binary
