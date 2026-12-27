@@ -1,4 +1,4 @@
-# Octet 2.0.1
+# Octet
 
 **Nintendo 3DS and DSiWare title manager** · [Changelog](CHANGELOG.md) · [Test results](docs/TESTING.md)
 
