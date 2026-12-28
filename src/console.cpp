@@ -1,11 +1,15 @@
 #include "console.hpp"
 #include <3ds.h>
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <sys/stat.h>
 
 namespace octet {
 namespace {
+
+extern "C" const std::uint8_t octet_shortcut[];
+extern "C" const std::uint32_t octet_shortcut_size;
 
 constexpr char ConfigFile[] = "sdmc:/3ds/Octet/options.cfg";
 FS_MediaType media(Medium medium) {
@@ -16,9 +20,29 @@ Error errorCode(Result result) {
     return R_FAILED(result) ? Error(result) : 0;
 }
 
+Error installShortcut(const Package& package) {
+    Handle handle = 0;
+    if (auto err = errorCode(AM_StartCiaInstall(MEDIATYPE_SD, &handle))) return err;
+    std::size_t offset = 0;
+    while (offset < package.size()) {
+        u32 written = 0;
+        const u32 chunk = std::min<std::size_t>(64 * 1024, package.size() - offset);
+        auto error = errorCode(FSFILE_Write(handle, &written, offset, package.data() + offset,
+                                            chunk, 0));
+        if (error || written != chunk) {
+            AM_CancelCIAInstall(handle);
+            return error ? error : NdsWriteFailed;
+        }
+        offset += written;
+    }
+    return errorCode(AM_FinishCiaInstall(handle));
+}
+
 } // namespace
 
-ConsoleService::ConsoleService() : initError(errorCode(amInit())) {}
+ConsoleService::ConsoleService()
+    : initError(errorCode(amInit())),
+      sd(*this, "sdmc:", {octet_shortcut, octet_shortcut_size}, installShortcut) {}
 ConsoleService::~ConsoleService() { if (!initError) amExit(); }
 
 Language ConsoleService::systemLanguage() {

@@ -163,18 +163,24 @@ void App::localize() {
     rebuild();
 }
 
-void App::prepareDetails() {
+void App::prepareDetails(bool wholePage) {
     foreground.clear();
     foregroundPos = 0;
     if (options.order == Order::Name) {
-        // Do not reorder the library under the cursor as names arrive.
-        for (std::size_t i = 0; i < titles.size(); ++i)
+        // A stable name sort only needs this tab. The other tab can finish
+        // in the background, then gets sorted when it is opened.
+        for (auto i : visible())
             if (!titles[i].detailsReady) foreground.push_back(i);
-    } else {
+        if (foreground.empty()) rebuild();
+    } else if (wholePage) {
         const auto first = page() * pageSize();
         const auto end = std::min(first + pageSize(), unsigned(visible().size()));
         for (auto i = first; i < end; ++i)
             if (!titles[visible()[i]].detailsReady) foreground.push_back(visible()[i]);
+    } else if (current() && !current()->detailsReady) {
+        // Sizes come from AM. Only the focused item needs an icon before
+        // the first interactive frame, even when the grid has 18 slots.
+        foreground.push_back(visible()[position()]);
     }
     if (foreground.empty()) return;
     afterDetails = mode;
@@ -230,7 +236,8 @@ void App::rebuild() {
         if (cursor[i] < view[i].size()) previous[i] = view[i][cursor[i]];
         view[i].clear();
     }
-    std::vector<std::string> keys(titles.size());
+    std::vector<std::string> keys;
+    if (options.order == Order::Name) keys.resize(titles.size());
     for (std::size_t i = 0; i < titles.size(); ++i) {
         const auto key = titles[i].stamp.key;
         if (!userKind(kindOf(key)) && !options.showSystem) continue;
@@ -247,7 +254,7 @@ void App::rebuild() {
             if (options.order != Order::Name && a.stamp.bytes != b.stamp.bytes)
                 return options.order == Order::Biggest ? a.stamp.bytes > b.stamp.bytes :
                                                         a.stamp.bytes < b.stamp.bytes;
-            if (keys[x] != keys[y]) return keys[x] < keys[y];
+            if (!keys.empty() && keys[x] != keys[y]) return keys[x] < keys[y];
             if (a.stamp.key.id != b.stamp.key.id) return a.stamp.key.id < b.stamp.key.id;
             return a.stamp.key.medium < b.stamp.key.medium;
         });

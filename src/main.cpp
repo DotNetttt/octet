@@ -90,6 +90,7 @@ void run() {
             continue;
         }
         const bool removing = app.mode == Mode::Removing;
+        const bool writing = app.mode == Mode::Forwarder && app.forward.step == ForwardStep::Writing;
         app.input(input, millis());
         if (app.quit) break;
 
@@ -104,15 +105,31 @@ void run() {
         } else if (app.mode == Mode::Browse || app.mode == Mode::Settings) {
             // Spend idle time prefetching off-screen names and icons. Input
             // and animations get a chance to run between individual reads.
-            const auto deadline = millis() + 4;
+            const auto deadline = millis() + 10;
             if (!input.down && !input.repeat && !input.touching)
                 while (app.preloadOne() && millis() < deadline) {}
         }
         if (app.dirty) {
             present(app);
             app.afterFrame();
+            gspWaitForVBlank();
+        } else if (app.mode != Mode::Scan) {
+            // Between progress frames a long scan can continue immediately.
+            // Still poll for START and APT events after each time slice.
+            gspWaitForVBlank();
         }
-        gspWaitForVBlank();
+
+        // Present the activity screen before writing, and recheck for HOME or
+        // lid events. A fresh confirmation is required after a suspension.
+        if (writing && app.mode == Mode::Forwarder && app.forward.step == ForwardStep::Writing &&
+            !interrupted.load(std::memory_order_relaxed)) {
+            const bool home = aptIsHomeAllowed(), sleep = aptIsSleepAllowed();
+            aptSetHomeAllowed(false);
+            aptSetSleepAllowed(false);
+            app.createForwarder();
+            aptSetSleepAllowed(sleep);
+            aptSetHomeAllowed(home);
+        }
 
         // No callback can jump directly from touch or startup into uninstallation.
         // Return to the event loop after every individual AM operation.

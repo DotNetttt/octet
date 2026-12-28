@@ -1,4 +1,4 @@
-OCTET 2.0.1  |  Nintendo 3DS + DSiWare  |  Français
+OCTET 2.1.0  |  Nintendo 3DS + DSiWare  |  Français
 
 Octet s’utilise sur une 3DS ou 2DS déjà configurée pour le homebrew.
 Choisis un seul format.
@@ -27,6 +27,16 @@ l’anglais. Dans Paramètres, Langue et Couleur d’accent se changent avec A,
 gauche ou droite. La palette colore le fond des deux écrans selon l’onglet
 actif. Les alertes restent rouges. Les réglages sont conservés dans
 /3ds/Octet/options.cfg.
+
+RACCOURCIS NDS
+
+Dans Paramètres, choisis Créer un forwarder NDS. Sélectionne un fichier
+.nds sur la carte SD avec A ou le stylet. Appuie à nouveau sur A pour
+exporter un CIA dans /cias/ ou sur X pour installer le raccourci.
+B revient en arrière. SELECT ferme le navigateur. Installe le pack YANBF
+et bootstrap.cia avant de jouer. Guide sur https://db.universal-team.net/3ds/yanbf
+Garde le fichier .nds au même emplacement. Le raccourci apparaît dans
+l’onglet Nintendo 3DS.
 
 AVANT TOUTE SUPPRESSION
 

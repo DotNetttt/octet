@@ -90,8 +90,11 @@ struct Totals {
     Bytes bytes = 0;
 };
 
+class SdForwarders;
+
 struct Service {
     virtual ~Service() = default;
+    virtual SdForwarders* forwarders() { return nullptr; }
     virtual Id runningProgram() = 0;
     virtual Language systemLanguage() = 0;
     virtual Space space(Tab tab) = 0;

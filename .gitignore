@@ -1,4 +1,7 @@
 /build/
+/dist/Octet-sources.zip
+/dist/Octet-GitHub.zip
+/dist/ARCHIVE-SHA256.txt
 *.bak
 *.tmp
 .DS_Store

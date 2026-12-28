@@ -1,6 +1,6 @@
 BasicInfo:
-  Title: Octet
-  ProductCode: "CTR-P-OCTE"
+  Title: $(APP_TITLE)
+  ProductCode: "$(APP_PRODUCT)"
   Logo: Homebrew
 
 TitleInfo:
@@ -10,7 +10,7 @@ TitleInfo:
 Option:
   UseOnSD: true
   EnableCrypt: false
-  EnableCompress: true
+  EnableCompress: $(APP_COMPRESS)
   FreeProductCode: true
 
 AccessControlInfo:
@@ -94,7 +94,7 @@ AccessControlInfo:
 
 SystemControlInfo:
   SaveDataSize: 0KB
-  RemasterVersion: 3
+  RemasterVersion: $(APP_REVISION)
   StackSize: 0x20000
   Dependency:
     am: 0x0004013000001502

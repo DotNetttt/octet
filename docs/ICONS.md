@@ -1,6 +1,6 @@
 # Menu icons in the README
 
-[English README](../README.md) · [Guide en français](../README.fr.md)
+[English README](../README.md) · [Guide en français](quick-start.fr.txt)
 
 The previews show how Octet displays existing games. Each table follows the grid from left to right, starting on the top row. The game names and artwork belong to their respective owners. These icons appear only in still screenshots. The console builds read each installed title’s own icon.
 

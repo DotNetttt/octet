@@ -1,8 +1,16 @@
-# Octet 2.0.1 verification
+# Octet 2.1.0 verification
 
 [English README](../README.md) · [Essais en français](ESSAIS.md)
 
 **Scope.** Tests ran on the host and in an isolated portable installation of Azahar 2127.1.1. All deletion targets were synthetic entries built for this test. No personal emulator profiles, installed games or physical consoles were used. The behavior of real NAND storage, hardware permissions and authentic DSiWare remains unverified.
+
+## Shortcuts and banner in 2.1.0
+
+- Azahar installed the CIA as `000400000EC76100` version 2064. The installed app, CCI and 3DSX all opened in isolated profiles.
+- The 3DSX exported a shortcut to the virtual SD card from a synthetic .nds header and the original Nova Hop sprite. Its CIA matched the host-generated file byte for byte. Azahar installed the shortcut and it located the chosen file. The source .nds checksum stayed unchanged.
+- The installed Octet CIA also added a shortcut to the virtual SD card through AM. The test used placeholders for the YANBF bootstrap and SD loader. The standalone shortcut wrote the expected `sd:/roms/nds/Demo.nds` path. Azahar marks the import service as partially implemented. No real DS game or physical HOME Menu was tested.
+- The video recorder sometimes terminated with a host thread error after the APT close request. This occurred after the export or installation had finished. The generated files were checked independently.
+- The model is 80,168 bytes before compression. Host rendering checked the geometry from multiple angles. The verifier compares the model and both jingle channels embedded in the CIA against their source files.
 
 ## Palette and preview checks in 2.0.1
 
@@ -13,6 +21,17 @@ The Azahar recorder sometimes failed to finish a video or reported a thread erro
 `make tests` checks a minimum 4.5:1 contrast ratio for the tested foreground and background pairs. `make preview` samples both framebuffers on each tab for every palette, including the settings bars. Its synthetic stills go to `build/`. The [README gallery](ICONS.md) uses a separate PC sample catalog. Those screenshots do not establish that the games ran in Azahar.
 
 ## Startup timing
+
+With size sorting, 2.1.0 reads the focused item before accepting input. In the 80-application fixture the first interactive grid needed one metadata read, down from 18. An update can also require the base title. A name sort first reads the names on the current tab.
+
+Five trials per build used the same isolated Old 3DS profile with 60 SD test applications, one DSiWare entry and 120 hidden system placeholders. A controller recording repeated Y. We measured wall time from starting Azahar to the first write of a fresh settings file. Trials alternated the order of the builds. The median fell by about 39%. Emulator startup and controller timing are included. Off-screen artwork and the newly requested sort may still be loading.
+
+| Version | Trial 1 | Trial 2 | Trial 3 | Trial 4 | Trial 5 | Median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2.0.1 | 2.414 s | 2.359 s | 2.367 s | 2.373 s | 2.356 s | 2.367 s |
+| 2.1.0 | 1.440 s | 1.436 s | 1.459 s | 1.421 s | 1.433 s | 1.436 s |
+
+### Earlier 1.0.0 and 2.0.0 comparison
 
 Two builds were launched directly as 3DSX programs in the same Old 3DS emulation profile. The virtual library contained 60 SD applications, one DSiWare entry and 120 hidden system entries. The entries used copies of test homebrew content with distinct title IDs. Both builds started with size sorting, the grid view and system titles hidden.
 
@@ -29,12 +48,13 @@ The in-memory test with 300 user entries plus 100 hidden entries needs 10 groupe
 
 ## Native tests
 
-Run `make tests`. The C++ service double makes no calls to a console. Thirteen suites cover the following behaviors.
+Run `make tests`. The C++ service double makes no calls to a console. Fourteen suites cover the following behaviors.
 
 - All 65,536 category values on both stores, active programs, related IDs, media mismatches and invalid records.
 - French and English names, UTF-16, number formatting, six color pairs, preference migration and malformed files.
 - SMDH pixels, DS icon tiles and DSi banner sequences. Tests cover palette changes, both flips, time wrap, all 64 steps, truncated buffers, static fallback and skipping off-screen updates.
 - 15,000 navigation steps, page selection, independent tabs, sorted views, group failures, stale metadata and loading a page before the background reads finish.
+- NDS browsing, invalid paths and section sizes, changed files, ID conflicts, missing helpers, cancellation, export without replacement and a recording installer. The launcher test checks localized SMDH metadata and icons.
 - Release before confirmation, wrong chords, interrupted holds, touch input, sleep, cancellation and stopping between entries.
 - Host changes, target replacement, version, type or size changes, unknown identity, service errors, missing media and a supposedly deleted title still in the new inventory.
 
@@ -78,10 +98,10 @@ For both paths, the ID, medium, size, version, title type and active program are
 | `0x0C7E0005` | Inconsistent title ID or size |
 | `0x0C7E0006` | SD card absent |
 
-Other errors come from console services. Record the displayed ID and code before closing the report.
+Forwarder errors use the range `0x0C7E0101` through `0x0C7E010A`. See [the error definitions](../include/forwarder.hpp). Other errors come from console services. Record the displayed ID and code before closing the report.
 
 ## Packaging
 
-The Windows build used devkitARM r68, libctru 2.7.0, makerom 0.19.0 and bannertool 1.2.3. Run `python3 tools/package.py --verify` from the repository root to verify the 3DSX metadata, matching CIA and CCI program partitions, ExeFS contents, title ID and version, service declarations, SD file layout and SHA-256 checksums. The check compares both CWAV channels in the HOME banner against the original 1.3-second, 32 kHz stereo WAV in `assets/`. Playback on a physical HOME Menu has not been tested.
+The Windows build used devkitARM r68, libctru 2.7.0, makerom 0.19.0 with the [version fix](BUILD.md) and bannertool 1.2.3. Run `python3 tools/package.py --verify` from the repository root to verify the 3DSX metadata, matching CIA and CCI program partitions, ExeFS contents, title ID and version, service declarations, SD file layout and SHA-256 checksums. The check compares both CWAV channels in the HOME banner against the original 1.3-second, 32 kHz stereo WAV in `assets/`. Playback on a physical HOME Menu has not been tested.
 
 The implementation uses the [console language service](https://github.com/devkitPro/libctru/blob/master/libctru/include/3ds/services/cfgu.h), [FS legacy banner API](https://github.com/devkitPro/libctru/blob/master/libctru/include/3ds/services/fs.h), [DSi banner layout](https://fileformats.org/code/firmware/nds/banner/) and [GBATEK animation token specification](https://fabiensanglard.net/another_world_polygons_GBA/gbatech.html).

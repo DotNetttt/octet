@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 BUILD = ROOT / "build"
 TITLE = 0x000400000EC76100
-VERSION = (2 << 10) | 1
+VERSION = (2 << 10) | (1 << 4)
 RELEASE = ("Octet.3dsx", "Octet.cia", "Octet.3ds", "Octet-SD.zip")
 
 
@@ -19,8 +19,47 @@ def check(ok, description):
         raise ValueError(description)
 
 
-def check_jingle(banner):
+def check_model(banner):
     check(banner[:4] == b"CBMD", "HOME model")
+    start, = struct.unpack_from("<I", banner, 8)
+    end, = struct.unpack_from("<I", banner, 0x84)
+    stream = memoryview(banner)[start:end]
+    header, = struct.unpack_from("<I", stream)
+    size = header >> 8
+    check(header & 255 == 0x11 and 0 < size <= 512 * 1024, "CGFX compression and size")
+    # LZ11 flags cover eight literals or back-references, most significant bit first.
+    data = bytearray()
+    pos = 4
+    while len(data) < size:
+        flags = stream[pos]
+        pos += 1
+        for bit in range(7, -1, -1):
+            if len(data) >= size:
+                break
+            if flags & (1 << bit):
+                kind = stream[pos] >> 4
+                width = 3 if kind == 0 else 4 if kind == 1 else 2
+                command = int.from_bytes(stream[pos:pos+width], "big")
+                pos += width
+                count = (command >> 12) + 1
+                if kind == 0:
+                    count = ((command >> 12) & 0xFF) + 0x11
+                if kind == 1:
+                    count = ((command >> 12) & 0xFFFF) + 0x111
+                distance = (command & 4095) + 1
+                check(distance <= len(data) and count <= size - len(data), "Invalid model stream")
+                for _ in range(count):
+                    data.append(data[-distance])
+            else:
+                data.append(stream[pos])
+                pos += 1
+    check(data == (ROOT / "assets/banner.cgfx").read_bytes(), "Embedded model differs from CGFX")
+    check(data.startswith(b"CGFX") and b"CMDL" in data and b"Mint0" in data, "Missing 3D geometry")
+    print(f"OK - HOME geometry, {len(data)} B CGFX")
+
+
+def check_jingle(banner):
+    check_model(banner)
     offset = struct.unpack_from("<I", banner, 0x84)[0]
     check(offset > 0 and banner[offset:offset+4] == b"CWAV", "HOME sound offset")
     audio = banner[offset:]
@@ -68,6 +107,8 @@ def check_launchers(from_build=False):
     check(struct.unpack_from(">Q", cia, tmd_start + 0x18C)[0] == TITLE, "CIA title ID")
     check(struct.unpack_from(">H", cia, tmd_start + 0x1DC)[0] == VERSION, "CIA version")
     ncch = cia[content_start:content_start + content]
+    check(sha256(ncch).digest() == cia[tmd_start+0xB14:tmd_start+0xB34], "Content checksum")
+    check(sha256(ncch[0x200:0x600]).digest() == ncch[0x160:0x180], "Exheader checksum")
     check(ncch[0x100:0x104] == b"NCCH" and struct.unpack_from("<Q", ncch, 0x118)[0] == TITLE,
           "Program ID")
     check(ncch[0x150:0x15a] == b"CTR-P-OCTE", "Product code")
@@ -82,6 +123,7 @@ def check_launchers(from_build=False):
     check(card[part*512:(part+units)*512] == ncch, "3DS and CIA program differ")
     start, size = struct.unpack_from("<II", ncch, 0x1A0)
     exefs = ncch[start * 512:(start + size) * 512]
+    check(sha256(exefs[:512]).digest() == ncch[0x1C0:0x1E0], "ExeFS directory checksum")
     files = {}
     for n in range(10):
         name, offset, length = struct.unpack_from("<8sII", exefs, n * 16)
@@ -91,7 +133,16 @@ def check_launchers(from_build=False):
             check(sha256(payload).digest() == exefs[480-n*32:512-n*32], "ExeFS file checksum")
             files[name.rstrip(b"\0")] = payload
     check(files.get(b"icon") == smdh and files.get(b".code"), "CIA icon/code")
+    # The 3DSX and CIA ship the same embedded, path-free NDS launcher.
+    template = struct.pack("<IHHIIII", 0x2020, 0, 0, 0xA00, 0x350, 0xB34, 0x3AC0)
+    check(app.count(template) == 1, "Missing or duplicate NDS launcher")
+    offset = app.index(template)
+    length, = struct.unpack_from("<Q", app, offset + 24)
+    shortcut = app[offset:offset+0x3900+length+0x3AC0]
+    check(shortcut[0x3A50:0x3A5A] == b"CTR-H-ONDF" and
+          shortcut.count(b"OCTET_NDS_PATH_2_1" + bytes(238)) == 1, "Shortcut template layout")
     if from_build:
+        check(shortcut == (BUILD / "shortcut.cia").read_bytes(), "Embedded launcher")
         check(smdh == (BUILD / "Octet.smdh").read_bytes(), "3DSX metadata")
         check(files.get(b"banner") == (BUILD / "Octet.bnr").read_bytes(), "HOME banner")
     check_jingle(files[b"banner"])
@@ -103,7 +154,7 @@ def archive(path, entries):
     with ZipFile(path, "w", compression=ZIP_DEFLATED, compresslevel=9) as output:
         for location, name in entries:
             check(location.is_file() and not location.is_symlink(), f"Not a file: {location}")
-            info = ZipInfo(name, (2026, 12, 27, 0, 0, 0))
+            info = ZipInfo(name, (2026, 12, 29, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             output.writestr(info, location.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
@@ -146,11 +197,12 @@ def package():
                  (ROOT / "docs/quick-start.en.txt", "3ds/Octet/README.txt"),
                  (ROOT / "docs/quick-start.fr.txt", "3ds/Octet/LISEZ-MOI.txt")])
     paths = [ROOT / f for f in (".gitattributes", ".gitignore", ".github/workflows/checks.yml",
-                                "Makefile", "README.md", "README.fr.md", "CHANGELOG.md",
+                                "Makefile", "README.md", "CHANGELOG.md",
                                 "docs/quick-start.en.txt", "docs/quick-start.fr.txt")]
     for directory, patterns in {
-        "assets": ("*.png", "*.rsf", "*.bin", "*.txt", "*.wav"),
-        "src": ("*.cpp", "*.S"), "include": ("*.hpp",),
+        "assets": ("*.png", "*.rsf", "*.bin", "*.txt", "*.wav", "*.cgfx"),
+        "forwarder": ("*.c", "*.S", "*.md"), "third_party/sha-2": ("*.h", "*.c", "*.md"),
+        "src": ("*.cpp", "*.S"), "include": ("*.hpp", "*.h"),
         "tests": ("*.cpp", "*.hpp"), "tools": ("*.py",), "docs": ("*.png", "*.md")
     }.items():
         for pattern in patterns:

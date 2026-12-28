@@ -52,6 +52,17 @@ Choose **Settings → Accent color** with A, left, right or the stylus. Melon, K
 
 Installed sizes come from the AM service. One block is 128 KiB. Only the space reported by the console is shown. Storage reclaimed can differ from the displayed sum. Updates, DLC and demos are separate entries. If a DSiWare banner has no valid animation, Octet uses its static image or a fallback title code. Missing quota information is marked “Space unknown”.
 
+### NDS forwarders
+
+Open **Settings → Create NDS forwarder** to add a HOME Menu shortcut for a `.nds` file on your SD card. The browser starts in `/roms/nds` when available. Choose a file with **A** or the stylus, then check its icon, name and path.
+
+- **A** exports a CIA to `/cias/`. You can install it later.
+- **X** installs the shortcut directly when the YANBF launcher is available. **B** goes back and **SELECT** closes the browser.
+
+For playback, install the [YANBF forwarder pack](https://db.universal-team.net/3ds/yanbf) including `bootstrap.cia` and the [nds-bootstrap files](https://github.com/RocketRobz/NTR_Forwarder/releases). Keep the original `.nds` at the same path. Octet refuses to replace an installed title or an existing export.
+
+The file picker was inspired by [NDSForwarder](https://github.com/MechanicalDragon0687/ndsForwarder). Octet builds its [own 3DS launcher](forwarder/README.md) using the [YANBF](https://github.com/YANBForwarder/YANBF) handoff. Shortcuts appear under **Nintendo 3DS**.
+
 ### Loading and storage
 
 Octet reads title information in groups of up to 32. Sorting by size gives priority to the visible page. Other icons load while you browse. Sorting by name first loads the names needed for a stable order. After a deletion, Octet checks the updated inventory and reuses unchanged artwork in memory. A manual refresh clears selections and rereads the catalog.

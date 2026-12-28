@@ -363,7 +363,8 @@ void render(Canvas& top, Canvas& bottom, const App& app) {
             ui::details(bottom, app);
             ui::controls(bottom, app);
         }
-    } else ui::drawBatch(top, bottom, app);
+    } else if (app.mode == Mode::Forwarder) ui::drawForwarder(top, bottom, app);
+    else ui::drawBatch(top, bottom, app);
 }
 
 } // namespace octet

@@ -1,4 +1,4 @@
-OCTET 2.0.1  |  Nintendo 3DS + DSiWare  |  English
+OCTET 2.1.0  |  Nintendo 3DS + DSiWare  |  English
 
 Choose one format on a homebrew-enabled 3DS or 2DS. Install Octet.cia
 for the HOME Menu, extract Octet-SD.zip to the SD root for the Homebrew
@@ -13,6 +13,15 @@ console language with English as the fallback. Press A, left or right to
 change the language and accent color. Both screen backgrounds follow the
 palette and change shade with the active tab. Warnings stay red. Octet
 saves these settings on the SD card.
+
+NDS SHORTCUTS
+
+In Settings, choose Create NDS forwarder. Pick an .nds file from the SD
+card with A or the stylus. Press A again to export a CIA to /cias/ or X
+to install the shortcut directly. B goes back. SELECT closes the browser.
+Install the YANBF forwarder pack, including bootstrap.cia, before playing.
+See https://db.universal-team.net/3ds/yanbf for setup. Keep the .nds file
+at its original path. Shortcuts appear in the Nintendo 3DS tab.
 
 Back up your saves first. Deleting a title can erase its saves. Octet
 does not make backups. Review every ID, then release the buttons and hold

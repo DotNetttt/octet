@@ -1,6 +1,6 @@
 #pragma once
 
-#include "library.hpp"
+#include "forwarder.hpp"
 
 namespace octet {
 
@@ -10,10 +10,10 @@ constexpr unsigned ListPage = 6;
 constexpr unsigned ReviewPage = 4;
 constexpr unsigned HoldMs = 2000;
 constexpr unsigned SystemHoldMs = 5000;
-constexpr unsigned SettingsCount = 7;
-constexpr int SettingsTop = 31, SettingsRow = 26;
+constexpr unsigned SettingsCount = 8;
+constexpr int SettingsTop = 30, SettingsRow = 23;
 
-enum class Mode { Scan, Browse, Settings, Review, Removing, Report };
+enum class Mode { Scan, Browse, Settings, Forwarder, Review, Removing, Report };
 enum class Outcome { Waiting, Interrupted, Refused, Failed, Requested, Removed, StillThere, Unverified };
 
 struct Entry {
@@ -49,6 +49,7 @@ public:
     void input(const Input& input, std::uint64_t now);
     void suspend();
     void removeNext();
+    void createForwarder();
     void afterFrame() { dirty = false; }
 
     const Title* current() const;
@@ -80,6 +81,7 @@ public:
     std::vector<Title> titles;
     std::vector<Entry> batch;
     std::string message;
+    ForwardPanel forward;
     unsigned setting = 0, reviewPage = 0, holdMs = 0, processed = 0;
     unsigned unreadable = 0;
     bool armed = false;
@@ -109,7 +111,7 @@ private:
     void localize();
     void label(Title& t);
     void ensureDetails(std::size_t index);
-    void prepareDetails();
+    void prepareDetails(bool wholePage = false);
     Title* findBase(Key key);
     void animate();
     void beginSystemReview(const Title& title);
@@ -118,6 +120,10 @@ private:
     void jumpPage(int delta);
     void browse(const Input& input);
     void settings(const Input& input);
+    void openForwarder();
+    void closeForwarder();
+    void openFolder(const std::string& path, const std::string& focus = {});
+    void browseFiles(const Input& input);
     void review(const Input& input);
     void moveReview(const Input& input);
     void changeOrder(int step = 1);

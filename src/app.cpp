@@ -23,6 +23,7 @@ void App::input(const Input& in, std::uint64_t now) {
     case Mode::Scan: break;
     case Mode::Browse: browse(in); break;
     case Mode::Settings: settings(in); break;
+    case Mode::Forwarder: browseFiles(in); break;
     case Mode::Review: review(in); break;
     case Mode::Removing:
         if (((in.down | in.held) & B) || in.tap(10, 178, 300, 50)) endRemoval();
@@ -85,9 +86,11 @@ void App::browse(const Input& in) {
         message.clear();
     } else if ((in.down & L) || in.tap(0, 0, 151, 39)) {
         tab = Tab::Ctr;
+        if (options.order == Order::Name) prepareDetails();
         message.clear();
     } else if ((in.down & R) || in.tap(151, 0, 117, 39)) {
         tab = Tab::Twl;
+        if (options.order == Order::Name) prepareDetails();
         message.clear();
     } else if (in.down & B) {
         for (auto i : visible()) titles[i].selected = false;
@@ -177,10 +180,11 @@ void App::settings(const Input& in) {
             }
             mode = Mode::Browse;
             if (!found) notify(lang("Aucun titre à cocher sur cette page", "No selectable titles on this page"));
-            else prepareDetails();
+            else prepareDetails(true);
             break;
         }
         case 6: startScan(); break;
+        case 7: openForwarder(); break;
         }
     }
 }
@@ -190,6 +194,11 @@ void App::suspend() {
     resetHold();
     if (mode == Mode::Review) { mode = Mode::Browse; systemTarget = {}; }
     if (mode == Mode::Removing) endRemoval();
+    if (mode == Mode::Forwarder && forward.step != ForwardStep::Result) {
+        forward.step = ForwardStep::Files;
+        forward.game = {};
+        forward.error = 0;
+    }
     dirty = true;
 }
 

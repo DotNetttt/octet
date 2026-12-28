@@ -15,16 +15,16 @@ void drawSettings(Canvas& c, const App& app) {
         tr("Programmes système", "System titles"), tr("Affichage", "View"),
         tr("Tri des titres", "Sort by"), tr("Langue", "Language"),
         tr("Couleur d’accent", "Accent color"), tr("Cocher la page", "Select page"),
-        tr("Actualiser les titres", "Refresh titles")
+        tr("Actualiser les titres", "Refresh titles"), tr("Créer un forwarder NDS", "Create NDS forwarder")
     };
     static_assert(sizeof(labels) / sizeof(labels[0]) == SettingsCount);
     for (unsigned i = 0; i < SettingsCount; ++i) {
-        const int y = SettingsTop + SettingsRow * i, mid = y + 12;
+        const int y = SettingsTop + SettingsRow * i, mid = y + SettingsRow / 2;
         const bool active = app.setting == i;
         if (active) {
             c.round(8, y, 304, SettingsRow - 1, 6, p.highlight);
-            c.round(8, y + 4, 3, 17, 1, color);
-        } else if (i + 1 < SettingsCount) c.rect(15, y + 25, 290, 1, p.bar);
+            c.round(8, y + 4, 3, SettingsRow - 9, 1, color);
+        } else if (i + 1 < SettingsCount) c.rect(15, y + SettingsRow - 1, 290, 1, p.bar);
         c.text(19, mid, labels[i], Strong, active ? color : Text);
         switch (i) {
         case 0:
@@ -51,6 +51,7 @@ void drawSettings(Canvas& c, const App& app) {
             check(c, 289, mid, Ink);
             break;
         case 6:
+        case 7:
             c.text(299, mid, "A", Strong, color, EndAt);
             break;
         }
@@ -63,7 +64,8 @@ void drawSettings(Canvas& c, const App& app) {
         tr("Système, français, anglais", "System, French, English"),
         tr("A pour changer de palette", "Press A to change palette"),
         tr("Titres système exclus", "Excludes system titles"),
-        tr("Les sélections seront vidées", "Clears your selections")
+        tr("Les sélections seront vidées", "Clears your selections"),
+        tr("Raccourci HOME depuis la SD", "HOME shortcut from SD")
     };
     if (!app.message.empty()) c.text(160, 227, app.message, Tiny, Gold, Center, 306);
     else {

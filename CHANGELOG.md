@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0
+
+- Add **Settings → Create NDS forwarder**. Browse the SD card, review the name and icon of a DS file, then export a CIA or install a 3DS shortcut directly. Playback uses the [YANBF forwarder pack](https://db.universal-team.net/3ds/yanbf). The workflow was inspired by [NDSForwarder](https://github.com/MechanicalDragon0687/ndsForwarder).
+- Render the Octet logo as three beveled 3D plates on the HOME Menu. Keep the original stereo jingle.
+- Start browsing after the focused title loads when sorting by size. Prioritize visible icons while navigating. Name sorting waits only for the current tab.
+- Avoid overwriting installed IDs and exported CIAs. Recheck the file and title inventory before writing a shortcut.
+
 ## 2.0.1
 
 - Match both screen backgrounds, menu bars, lists, settings and dialogs to the selected fruit palette. Each tab has its own shade. Red system warnings keep their color.

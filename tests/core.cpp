@@ -137,7 +137,7 @@ static void inventory() {
     CHECK(service.saved.showSystem);
     finish(app);
     CHECK(app.mode == Mode::Settings);
-    touch(app, 55, 81);
+    touch(app, 55, 66);
     CHECK(app.options.layout == Layout::List);
     press(app, B);
     CHECK(app.visible().size() == 5);
@@ -278,7 +278,7 @@ static void navigation() {
     press(app, NextPage);
     CHECK(app.position() == 18);
     press(app, Select);
-    touch(app, 200, 173);
+    touch(app, 200, SettingsTop + 5 * SettingsRow + SettingsRow / 2);
     CHECK(app.picked().count == 18);
     press(app, X);
     CHECK(app.reviewPages() == 5);
@@ -327,7 +327,7 @@ static void languagesAndPalettes() {
     CHECK(app.titles[app.visible()[1]].name == "Islands");
     press(app, A);
     press(app, Select);
-    touch(app, 150, 120);
+    touch(app, 150, SettingsTop + 3 * SettingsRow + SettingsRow / 2);
     CHECK(!app.lang.en() && app.current()->name == "Archipel");
     CHECK(app.picked().count == 1 && app.titles[app.visible()[1]].name == "Archipel");
     CHECK(f.saved.language == Language::French && f.metadataReads == 2);
@@ -335,7 +335,7 @@ static void languagesAndPalettes() {
     CHECK(app.lang.en() && f.saved.language == Language::English);
     press(app, Right);
     CHECK(app.lang.en() && f.saved.language == Language::System);
-    touch(app, 24, 152);
+    touch(app, 24, 134);
     CHECK(f.saved.palette == Palette::Kiwi);
     press(app, Left);
     press(app, Left);
@@ -477,7 +477,7 @@ static void systemConfirmation() {
     App normal(page, Options{true});
     scan(normal);
     press(normal, Select);
-    touch(normal, 90, 177);
+    touch(normal, 90, 156);
     CHECK(normal.mode == Mode::Browse && normal.picked().count == 4);
     press(normal, X);
     CHECK(normal.batch.size() == 4 && !normal.systemReview());
@@ -560,12 +560,12 @@ static void pageFirst() {
     app.startScan();
     while (app.mode == Mode::Scan) app.scanOne();
     CHECK(app.mode == Mode::Browse && app.current()->detailsReady);
-    CHECK(app.titles.size() == 81 && f.groups == 4 && f.metadataReads == 18);
+    CHECK(app.titles.size() == 81 && f.groups == 4 && f.metadataReads == 1);
     CHECK(app.total().bytes == 3240);
     press(app, NextPage);
     CHECK(!app.current()->detailsReady);
     press(app, A);
-    CHECK(app.current()->detailsReady && app.current()->selected && f.metadataReads == 19);
+    CHECK(app.current()->detailsReady && app.current()->selected && f.metadataReads == 2);
     press(app, X);
     CHECK(app.batch.size() == 1 && app.batch[0].name == "Zulu");
     CHECK(!app.preloadOne());
@@ -573,9 +573,9 @@ static void pageFirst() {
     press(app, NextPage);
     CHECK(!app.current()->detailsReady);
     CHECK(app.preloadOne() && app.current()->detailsReady);
-    CHECK(f.metadataReads == 20);
+    CHECK(f.metadataReads == 3);
     press(app, Select);
-    touch(app, 183, 171);
+    touch(app, 183, 156);
     CHECK(app.mode == Mode::Scan && app.readingIcons());
     while (app.mode == Mode::Scan) app.scanOne();
     CHECK(app.mode == Mode::Browse && app.picked().count == 19);
@@ -595,6 +595,23 @@ static void pageFirst() {
     CHECK(app.titles[app.visible()[0]].name == "Alfa" && !app.preloadOne());
     CHECK(app.picked().count == 19 && f.calls.empty() && f.systemCalls.empty());
 
+    // Loading an alphabetized CTR library should not block on DSi banners.
+    Fixture names;
+    names.add(Game, "Tulip", 10);
+    names.add(Dsi, "Zinnia", 6, Medium::Nand);
+    names.add(Dsi + 1, "Aster", 4, Medium::Nand);
+    App alphabetical(names, Options{false, Layout::Grid, Order::Name});
+    alphabetical.startScan();
+    while (alphabetical.mode == Mode::Scan) alphabetical.scanOne();
+    CHECK(names.metadataReads == 1 && alphabetical.current()->name == "Tulip");
+    press(alphabetical, R);
+    CHECK(alphabetical.readingIcons() && alphabetical.scanCount() == 2);
+    finish(alphabetical);
+    CHECK(alphabetical.titles[alphabetical.visible().front()].name == "Aster");
+    CHECK(names.metadataReads == 3);
+    press(alphabetical, L);
+    CHECK(alphabetical.mode == Mode::Browse && alphabetical.current()->name == "Tulip");
+
     Fixture updates;
     updates.add(Game, "Linked", 100);
     updates.add(Update, "", 9999);
@@ -603,7 +620,7 @@ static void pageFirst() {
     linked.startScan();
     while (linked.mode == Mode::Scan) linked.scanOne();
     CHECK(linked.current()->stamp.key.id == Update && linked.current()->name == "Linked");
-    CHECK(updates.metadataReads == 19);
+    CHECK(updates.metadataReads == 2);
 
     Fixture system;
     system.add(SystemDsi, "Test system", 10, Medium::Nand);
@@ -652,8 +669,11 @@ static void themes() {
     CHECK(readable(Text, RedBg));
 }
 
-int main() {
+unsigned testForwarders(const char* launcher);
+
+int main(int argc, char** argv) {
     policy(); formatAndSettings(); metadata(); inventory(); confirmation(); outcomes(); navigation();
     languagesAndPalettes(); themes(); groupedRead(); dsAnimation(); systemConfirmation(); pageFirst();
-    std::printf("OK - %u checks, 13 suites. No console services used.\n", checks);
+    checks += testForwarders(argc > 1 ? argv[1] : nullptr);
+    std::printf("OK - %u checks, 14 suites. No console services used.\n", checks);
 }

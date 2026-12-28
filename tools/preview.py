@@ -53,7 +53,7 @@ if __name__ == "__main__":
         for i in range(6):
             pixels = Path(f"build/{group}{i}.rgb").read_bytes()
             Path(f"build/{group}{i}.png").write_bytes(png(400, 492, pixels))
-    for name in "boot empty browse grid settings list review dsi deleting report locked error icon english system warning grid-en review-en list-en".split():
+    for name in "boot empty browse grid settings list review dsi deleting report locked error icon english system warning grid-en review-en list-en nds-settings nds-files nds-pack nds-confirm nds-result".split():
         pixels = Path(f"build/{name}.rgb").read_bytes()
         if name == "icon":
             Path("assets/icon.png").write_bytes(png(48, 48, pixels))

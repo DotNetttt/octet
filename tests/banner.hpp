@@ -5,9 +5,8 @@
 
 namespace octet::test {
 
-// An original 32x32 indexed sprite encoded as a TWL banner. Only the preview
-// links this fixture. It goes through the same parser and clock as the console.
-inline void animatedFixture(Title& title) {
+// Original 32x32 indexed sprite shared by the preview and NDS export tests.
+inline std::array<std::uint8_t, 0x23C0> sampleBanner() {
     std::array<std::uint8_t, 0x23C0> data{};
     auto word = [&](int p, int value) {
         data[p] = std::uint8_t(value);
@@ -64,6 +63,11 @@ inline void animatedFixture(Title& title) {
     std::copy_n(data.data() + 0x2240, 32, data.data() + 0x220);
     constexpr int frames[] = {0, 0, 0, 1, 2, 3, 12, 12, 3, 2, 1, 0};
     for (unsigned i = 0; i < 12; ++i) word(0x2340 + i * 2, (frames[i] << 8) | 6);
+    return data;
+}
+
+inline void animatedFixture(Title& title) {
+    const auto data = sampleBanner();
     if (!decodeBanner(title, data.data(), data.size()) || !title.animation) std::abort();
 }
 

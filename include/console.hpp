@@ -1,5 +1,5 @@
 #pragma once
-#include "library.hpp"
+#include "forwarder.hpp"
 
 namespace octet {
 
@@ -18,9 +18,11 @@ public:
     Error removeSystemTitle(Key key) override;
     bool save(const Options& options) override;
     Options load() const;
+    SdForwarders* forwarders() override { return &sd; }
 
 private:
     Error initError = 0;
+    SdForwarders sd;
     bool readIcon(Title& title);
 };
 

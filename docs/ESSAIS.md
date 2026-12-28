@@ -1,8 +1,14 @@
-# Vérification d’Octet 2.0.1
+# Vérification d’Octet 2.1.0
 
-[Guide français](../README.fr.md) · [Test details in English](TESTING.md)
+[Guide français](quick-start.fr.txt) · [Test details in English](TESTING.md)
 
 Les essais ont utilisé un service en mémoire et un profil portable indépendant d’Azahar 2127.1.1. Tous les titres destinés à la suppression étaient des homebrews de test. Aucun jeu personnel ni profil existant n’a servi aux essais.
+
+## Raccourcis et bannière de la version 2.1.0
+
+Azahar a installé le CIA sous l’identifiant `000400000EC76100` avec la version 2064. Le 3DSX a exporté un raccourci à partir d’un fichier de démonstration. Le CIA obtenu était identique à celui du test sur PC. L’application installée a aussi créé une entrée sur la SD virtuelle. Avec des fichiers de substitution pour YANBF, le raccourci a écrit le chemin `sd:/roms/nds/Demo.nds`. La lecture d’un jeu DS et l’affichage du modèle 3D sur le menu HOME restent à vérifier sur console. L’enregistreur vidéo d’Azahar a parfois signalé une erreur après la demande de fermeture.
+
+Le test de paquet compare la géométrie 3D décompressée aux 80 168 octets du modèle CGFX et les deux canaux du jingle aux fichiers source.
 
 ## Palettes et aperçus de la version 2.0.1
 
@@ -13,6 +19,10 @@ L’enregistreur d’Azahar a parfois produit un fichier vidéo vide ou signalé
 `make tests` contrôle un contraste minimal de 4,5 pour 1 sur les associations de texte et de fond testées. `make preview` vérifie les pixels des deux écrans pour chaque palette et chaque onglet, y compris les barres des paramètres. Les aperçus fixes de test vont dans `build/`. Les [captures du README](ICONS.md) proviennent d’un catalogue d’exemple sur PC. Aucun jeu de cette galerie n’a été installé dans Azahar.
 
 ## Délai de lancement
+
+Cinq mesures par version dans le même profil Old 3DS ont donné une médiane de **2,367 s en 2.0.1** et **1,436 s en 2.1.0**. Le délai jusqu’à la première commande acceptée baisse d’environ 39 % dans cet essai. La mesure inclut le démarrage de l’émulateur. Avec le tri par taille, la grille devient accessible dès que la fiche ciblée est chargée. Les autres icônes arrivent pendant la navigation. Le tri par nom attend seulement l’onglet actif. Voir les [mesures détaillées](TESTING.md#startup-timing).
+
+### Comparaison précédente entre 1.0.0 et 2.0.0
 
 Deux exécutables 3DSX ont été lancés directement dans le même profil Old 3DS. Le catalogue comprenait 60 applications SD, un DSiWare et 120 titres système masqués. Chaque entrée avait un identifiant distinct. Les mêmes réglages ont été utilisés, avec tri par taille et vue grille.
 
@@ -27,7 +37,7 @@ Le résultat dépend du profil, de l’ordinateur et du catalogue. Ce délai res
 
 ## Vérifications sur PC
 
-Les 13 suites de `make tests` couvrent les 65 536 catégories possibles sur les deux supports, 15 000 étapes de navigation, la lecture des bannières, les noms français et anglais, la migration des options, les six palettes et le chargement progressif.
+Les 14 suites de `make tests` couvrent les 65 536 catégories possibles sur les deux supports, 15 000 étapes de navigation, la lecture des bannières, les noms français et anglais, la migration des options, les six palettes, le chargement progressif et la création de raccourcis NDS.
 
 Les scénarios de suppression incluent les mauvaises combinaisons de touches, les confirmations interrompues, la mise en veille, le changement de version, de taille, de type ou d’hôte, les données incohérentes, l’accès refusé et un titre toujours présent après un retour positif. Le lot utilisateur ne peut pas appeler la commande système.
 
@@ -75,4 +85,4 @@ Les autres codes proviennent des services de la console. Note l’ID et le code 
 
 ## Paquets
 
-La compilation a utilisé devkitARM r68, libctru 2.7.0, makerom 0.19.0 et bannertool 1.2.3. La commande `python3 tools/package.py --verify` vérifie les en-têtes, la version, l’identité du programme dans le CIA et le CCI, les fichiers ExeFS, les deux canaux du jingle, l’archive SD et les empreintes des fichiers distribués.
+La compilation a utilisé devkitARM r68, libctru 2.7.0, makerom 0.19.0 avec le [correctif de version](BUILD.md) et bannertool 1.2.3. La commande `python3 tools/package.py --verify` vérifie les en-têtes, la version, l’identité du programme dans le CIA et le CCI, les fichiers ExeFS, les deux canaux du jingle, l’archive SD et les empreintes des fichiers distribués.

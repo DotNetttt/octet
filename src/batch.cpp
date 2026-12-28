@@ -27,6 +27,7 @@ void App::beginReview() {
     for (auto i : visible()) {
         const auto& t = titles[i];
         if (!t.selected || !canPick(t) || tabOf(t.stamp.key.id) != tab) continue;
+        ensureDetails(i);
         batch.push_back({t.stamp, t.name});
     }
     if (batch.empty()) {

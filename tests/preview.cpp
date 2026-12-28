@@ -142,7 +142,7 @@ int main() {
         preview(("animated" + std::to_string(i)).c_str(), english);
     }
     press(english, Select);
-    touch(english, 157, 145);
+    touch(english, 157, 134);
     preview("english", english);
     press(english, B);
     press(english, L);
@@ -165,5 +165,32 @@ int main() {
         }
         press(english, B);
     }
+    App nds(sample, Options{false, Layout::Grid, Order::Biggest, Language::English});
+    scan(nds);
+    nds.mode = Mode::Settings;
+    nds.setting = 7;
+    preview("nds-settings", nds);
+    nds.mode = Mode::Forwarder;
+    auto& panel = nds.forward;
+    panel.folder = "/roms/nds";
+    panel.files = {{"Homebrew", true}, {"Arcade.nds"}, {"Nova Hop.nds"}, {"Orbit.nds"},
+                   {"Pico.nds"}, {"Pong.nds"}, {"Zigzag.nds"}};
+    panel.cursor = 2;
+    preview("nds-files", nds);
+    panel.step = ForwardStep::Confirm;
+    panel.game.path = "/roms/nds/Nova Hop.nds";
+    panel.game.french = "Nova bondit";
+    panel.game.english = "Nova Hop";
+    panel.game.id = shortcutId(panel.game.path);
+    panel.game.bytes = 8 * 1024 * 1024;
+    Title sprite;
+    animatedFixture(sprite);
+    panel.game.icon = sprite.icon;
+    preview("nds-pack", nds);
+    panel.game.loaderReady = true;
+    nds.lang = {Language::French};
+    preview("nds-confirm", nds);
+    panel.step = ForwardStep::Result;
+    preview("nds-result", nds);
     std::puts("OK - Checked both screen backgrounds for all six palettes on both tabs.");
 }

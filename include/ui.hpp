@@ -42,6 +42,7 @@ void lock(Canvas& c, int x, int y, Color color);
 void glyphGear(Canvas& c, int x, int y, Color color, Color background);
 void pageDisplay(Canvas& c, unsigned page, unsigned count, Color color);
 void drawSettings(Canvas& c, const App& app);
+void drawForwarder(Canvas& top, Canvas& bottom, const App& app);
 void drawBatch(Canvas& top, Canvas& bottom, const App& app);
 
 } // namespace octet::ui
