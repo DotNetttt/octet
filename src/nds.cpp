@@ -43,7 +43,8 @@ Error readGame(const std::string& location, NdsGame& game) {
     if (stat(location.c_str(), &s) || !S_ISREG(s.st_mode)) return NdsUnreadable;
     if (s.st_size < 0x160 || s.st_size > 0x7FFFFFFF) return NdsInvalid;
     game.bytes = Bytes(s.st_size);
-    std::unique_ptr<FILE, decltype(&std::fclose)> f(std::fopen(location.c_str(), "rb"), std::fclose);
+    const auto closeFile = [](FILE* stream) { std::fclose(stream); };
+    std::unique_ptr<FILE, decltype(closeFile)> f(std::fopen(location.c_str(), "rb"), closeFile);
     if (!f) return NdsUnreadable;
     std::uint8_t header[0x160];
     if (std::fread(header, 1, sizeof(header), f.get()) != sizeof(header)) return NdsUnreadable;
