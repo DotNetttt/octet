@@ -1,19 +1,15 @@
 #include "forwarder.hpp"
-#include "nds.h"
 #include <algorithm>
 #include <cerrno>
 #include <cstdio>
 #include <dirent.h>
-#include <fcntl.h>
 #include <sys/stat.h>
-#include <unistd.h>
 
 namespace octet {
 namespace {
 
 bool validPath(const std::string& path) {
-    // YANBF hands "sd:" + the chosen path to the DS loader as a single line.
-    if (path.empty() || path.front() != '/' || path.size() + 3 >= OCTET_PATH_BYTES ||
+    if (path.empty() || path.front() != '/' || path.size() > NdsPathBytes ||
         path.find("//") != std::string::npos || path.find("/.") != std::string::npos)
         return false;
     for (unsigned char c : path)
@@ -51,6 +47,8 @@ Error readGame(const std::string& location, NdsGame& game) {
     if (!section(header + 0x20, game.bytes) || !section(header + 0x30, game.bytes))
         return NdsInvalid;
 
+    std::copy_n(header, game.header.size(), game.header.begin());
+
     // Header and banner only. Never copy a game or its save into the package.
     const auto offset = word(header + 0x68);
     Title banner;
@@ -62,6 +60,13 @@ Error readGame(const std::string& location, NdsGame& game) {
         if (std::fseek(f.get(), long(offset), SEEK_SET) ||
             std::fread(data.data(), 1, data.size(), f.get()) != data.size()) return NdsUnreadable;
         if (!decodeBanner(banner, data.data(), data.size())) return NdsInvalid;
+        game.animated = bool(banner.animation);
+        // Keep only the declared banner, never unrelated bytes that follow it.
+        const auto version = data[0] | (unsigned(data[1]) << 8);
+        const auto used = game.animated ? 0x23C0 : version == 1 ? 0x840 :
+                          version == 2 ? 0x940 : 0xA40;
+        data.resize(used);
+        game.banner = std::move(data);
     }
 
     auto base = game.path.substr(game.path.rfind('/') + 1);
@@ -72,24 +77,31 @@ Error readGame(const std::string& location, NdsGame& game) {
     return 0;
 }
 
-bool sameGame(const NdsGame& a, const NdsGame& b) {
-    return a.id == b.id && a.bytes == b.bytes && a.french == b.french &&
-           a.english == b.english && bool(a.icon) == bool(b.icon) &&
-           (!a.icon || a.icon->pixels == b.icon->pixels);
-}
-
 } // namespace
 
-Id shortcutId(const std::string& path) {
-    // Use the entire SD path so games in different folders can share a name.
-    // The result is a candidate only. Always check both media for conflicts.
-    std::uint32_t hash = 2166136261u;
-    for (unsigned char c : path) {
-        if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
-        hash = (hash ^ c) * 16777619u;
+Id shortcutId(const NdsGame& game) {
+    // Match NDSForwarder by keeping a real DS game code. Some homebrew
+    // uses blanks, #### or a shared placeholder instead of a unique code.
+    std::string code(game.header.begin() + 12, game.header.begin() + 16);
+    const auto valid = [](char c) {
+        return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+    };
+    if (!std::all_of(code.begin(), code.end(), valid) || code == "HBRW" ||
+        code == "PASS" || code == "NDSH" || code == "0000" || code == "AAAA") {
+        std::uint32_t hash = 2166136261u;
+        for (unsigned char c : game.path) {
+            if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+            hash = (hash ^ c) * 16777619u;
+        }
+        constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        for (char& c : code) {
+            c = alphabet[hash % 36];
+            hash /= 36;
+        }
     }
-    const Id unique = 0x80000u | (hash & 0x3FFFFu);
-    return 0x0004000000000000ULL | (unique << 8);
+    std::uint32_t low = 0;
+    for (unsigned char c : code) low = (low << 8) | c;
+    return DsiWarePrefix | low;
 }
 
 bool validNdsPath(const std::string& path) {
@@ -138,8 +150,11 @@ Error SdForwarders::list(const std::string& folder, std::vector<NdsEntry>& entri
     return 0;
 }
 
-Error SdForwarders::available(Id id, bool& hasBootstrap) const {
-    hasBootstrap = false;
+Error SdForwarders::available(Id id) const {
+    const Key target{id, Medium::Nand};
+    if (kindOf(target) != Kind::Dsi || !install) return ProtectedTitle;
+    // Even when the 3DSX host is unknown, the only possible target is
+    // a new user DSiWare ID. Existing titles remain read-only in that case.
     const auto running = device.runningProgram();
     if (running && related(id, running)) return NdsIdTaken;
     for (auto medium : {Medium::SD, Medium::Nand}) {
@@ -149,11 +164,10 @@ Error SdForwarders::available(Id id, bool& hasBootstrap) const {
         std::sort(ids.begin(), ids.end());
         if ((!ids.empty() && !ids.front()) || std::adjacent_find(ids.begin(), ids.end()) != ids.end())
             return InvalidInventory;
-        for (auto other : ids) {
-            if (related(id, other)) return NdsIdTaken;
-            if (medium == Medium::Nand && other == YANBF_BOOTSTRAP_ID) hasBootstrap = true;
-        }
+        if (std::binary_search(ids.begin(), ids.end(), id)) return NdsIdTaken;
     }
+    const auto space = device.space(Tab::Twl);
+    if (space.valid() && space.available < launcher.size) return NdsNoSpace;
     return 0;
 }
 
@@ -161,48 +175,30 @@ Error SdForwarders::inspect(const std::string& path, NdsGame& game) const {
     if (!validNdsPath(path)) return NdsPathInvalid;
     NdsGame candidate;
     candidate.path = path;
-    candidate.id = shortcutId(path);
     if (auto error = readGame(root + path, candidate)) return error;
-    bool bootstrap = false;
-    if (auto error = available(candidate.id, bootstrap)) return error;
-    struct stat s{};
-    candidate.loaderReady = bootstrap && install && device.runningProgram() &&
-                            !stat((root + YANBF_LOADER).c_str(), &s) &&
-                            S_ISREG(s.st_mode) && s.st_size > 0;
-    candidate.exported = !stat((root + candidate.output()).c_str(), &s);
+    candidate.id = shortcutId(candidate);
+    if (auto error = available(candidate.id)) return error;
+    if (auto error = planSetup(candidate.setupBytes)) return error;
     game = std::move(candidate);
     return 0;
 }
 
-Error SdForwarders::writeCia(const std::string& path, const Package& package) const {
-    if (mkdir((root + "/cias").c_str(), 0777) && errno != EEXIST) return NdsWriteFailed;
-    const auto file = root + path;
-    int fd = open(file.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0666);
-    if (fd < 0) return errno == EEXIST ? NdsOutputExists : NdsWriteFailed;
-    std::size_t done = 0;
-    while (done < package.size()) {
-        auto n = write(fd, package.data() + done, package.size() - done);
-        if (n <= 0) break;
-        done += std::size_t(n);
-    }
-    if (close(fd) || done != package.size()) {
-        std::remove(file.c_str()); // Only the incomplete file we just created.
-        return NdsWriteFailed;
-    }
-    return 0;
-}
-
-Error SdForwarders::create(const NdsGame& game, bool direct) const {
-    // Re-open the source and recheck installed IDs after confirmation.
+Error SdForwarders::create(const NdsGame& game) const {
     NdsGame current;
     if (auto error = inspect(game.path, current)) return error;
-    if (!sameGame(game, current)) return NdsChanged;
-    if (direct && !current.loaderReady) return NdsNoLoader;
-    if (!direct && current.exported) return NdsOutputExists;
+    if (game.id != current.id || game.bytes != current.bytes ||
+        game.header != current.header || game.banner != current.banner) return NdsChanged;
+
     Package package;
     if (!buildShortcut(launcher, current, package)) return NdsNoTemplate;
-    if (direct) return install(package);
-    return writeCia(current.output(), package);
+    if (current.setupBytes) {
+        if (auto error = prepareSd()) return error;
+        // The SD setup can take several seconds. Check the target again.
+        if (auto error = available(current.id)) return error;
+    }
+    const Key target{current.id, Medium::Nand};
+    if (!matchesShortcut(target, package)) return ProtectedTitle;
+    return install(target, package);
 }
 
 } // namespace octet

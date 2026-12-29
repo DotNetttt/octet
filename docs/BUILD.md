@@ -1,4 +1,4 @@
-# Building Octet 2.1.0
+# Building Octet 2.2.0
 
 The release uses devkitARM r68 with libctru 2.7.0, GNU Make, Python 3, bannertool 1.2.3 and makerom 0.19.0 with the version fix below. The host checks need C99 and C++17 compilers and a GNU-compatible assembler. All build paths are relative to the repository root.
 
@@ -10,11 +10,15 @@ make package PYTHON=python3
 python3 tools/package.py --verify
 ```
 
-The embedded [shortcut](../forwarder/README.md) is built first, so even the 3DSX target requires makerom and bannertool. The tools can be selected with `MAKEROM=/path/to/makerom` and `BANNERTOOL=/path/to/bannertool`. `make tests` can run without the 3DS toolchain. With a release checkout, it extracts the embedded launcher from the tracked 3DSX. `make package` tests the freshly built launcher instead.
+The embedded [DSiWare launcher](../forwarder/README.md) is built by makerom with `-srl` from the checked-in [SD template](../third_party/nds-forwarder/README.md). The 3DSX and the CIA/CCI include the same six offline files in RomFS. These targets require no network access. Set `MAKEROM=/path/to/makerom` for all three formats and `BANNERTOOL=/path/to/bannertool` for the CIA and CCI.
+
+`make tests` runs without devkitPro. A release checkout uses the launcher inside the tracked 3DSX. A source-only checkout still exercises browsing and error handling. `make package` tests the freshly built launcher with a simulated installer. Test files stay in `build/`.
+
+The [forwarder checks](../tools/check_forwarder.py) verify the original files against the pinned digests, parse both RomFS directories, compare the launcher in each format and independently check the generated test shortcut. Update the source links, template checks and digests together when upgrading a component.
 
 ## makerom 0.19.0
 
-The stock Windows build tested here wrote version 2048 when given `-ver 2064`. Its program version macros have the same names as two title version indices in `user_settings.c`. We built [Project_CTR at d52c2b0](https://github.com/3DSGuy/Project_CTR/tree/d52c2b0e788c2d085763d7c5dcc4b2edd9ffb7d8/makerom) with those program version macros renamed. No other changes are needed. Skip this step if your tool writes version 2064 correctly.
+The stock Windows build tested here wrote version 2048 when given `-ver 2064`. Its program version macros have the same names as two title version indices in `user_settings.c`. We built [Project_CTR at d52c2b0](https://github.com/3DSGuy/Project_CTR/tree/d52c2b0e788c2d085763d7c5dcc4b2edd9ffb7d8/makerom) with those program version macros renamed. No other changes are needed. Skip this step if your tool writes version 2080 correctly.
 
 From the Octet root, on a POSIX host with the [makerom prerequisites](https://github.com/3DSGuy/Project_CTR/blob/d52c2b0e788c2d085763d7c5dcc4b2edd9ffb7d8/makerom/BUILDING.md) installed, use a fresh checkout for this command.
 
@@ -38,7 +42,7 @@ cd ../../..
 make package PYTHON=python3 MAKEROM=build/Project_CTR/makerom/bin/makerom
 ```
 
-For Octet, `(2 << 10) | (1 << 4)` is 2064. The title ID remains `000400000EC76100`. If you change packaging tools, rebuild the CIA targets before running the verifier.
+For Octet, `(2 << 10) | (2 << 4)` is 2080. The title ID remains `000400000EC76100`. If you change packaging tools, rebuild the CIA targets before running the verifier.
 
 ## Optional 3D model rebuild
 

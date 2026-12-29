@@ -1,9 +1,9 @@
-OCTET 2.1.0  |  Nintendo 3DS + DSiWare  |  English
+OCTET 2.2.0  |  Nintendo 3DS + DSiWare  |  English
 
 Choose one format on a homebrew-enabled 3DS or 2DS. Install Octet.cia
 for the HOME Menu, extract Octet-SD.zip to the SD root for the Homebrew
 Launcher, or open Octet.3ds as a CCI in a compatible emulator. If the
-host ID is unavailable, Octet remains read-only. Keep any unrelated
+host ID is unavailable, installed titles stay read-only. Keep any unrelated
 installation already using title ID 000400000EC76100.
 
 L / R switches tabs. Use the D-pad or swipe the title details. A selects
@@ -16,12 +16,14 @@ saves these settings on the SD card.
 
 NDS SHORTCUTS
 
-In Settings, choose Create NDS forwarder. Pick an .nds file from the SD
-card with A or the stylus. Press A again to export a CIA to /cias/ or X
-to install the shortcut directly. B goes back. SELECT closes the browser.
-Install the YANBF forwarder pack, including bootstrap.cia, before playing.
-See https://db.universal-team.net/3ds/yanbf for setup. Keep the .nds file
-at its original path. Shortcuts appear in the Nintendo 3DS tab.
+Choose Settings → Create NDS forwarder. Select an .nds file with A or
+the stylus. Review its name and path, then press A to install it on the
+HOME Menu. B goes back. SELECT closes the browser.
+
+Octet copies missing DS files to /_nds/ offline, including on an empty
+SD card. Existing files and settings stay in place. Keep your .nds file
+at the same location. Manage the new shortcut in the DSiWare tab.
+See licenses/README.md for credits, versions and source code.
 
 Back up your saves first. Deleting a title can erase its saves. Octet
 does not make backups. Review every ID, then release the buttons and hold

@@ -1,8 +1,14 @@
-# Vérification d’Octet 2.1.0
+# Vérification d’Octet 2.2.0
 
 [Guide français](quick-start.fr.txt) · [Test details in English](TESTING.md)
 
 Les essais ont utilisé un service en mémoire et un profil portable indépendant d’Azahar 2127.1.1. Tous les titres destinés à la suppression étaient des homebrews de test. Aucun jeu personnel ni profil existant n’a servi aux essais.
+
+## Raccourcis NDS de la version 2.2.0
+
+Le 3DSX et le CIA installé ont chacun créé un raccourci de démonstration en partant d’une SD virtuelle sans dossier `/_nds/`. Les six fichiers copiés sont identiques aux originaux. Chaque raccourci de 192 000 octets se trouve dans la zone DSiWare émulée, avec le chemin du fichier choisi. Le test du format 3DS a préservé un fichier de configuration personnalisé. Aucun CIA de raccourci n’a été écrit sur la carte.
+
+Les tests vérifient les identifiants, les fichiers déjà présents, le manque d’espace, l’annulation et les bannières animées. Le vérificateur de paquets contrôle les deux RomFS, les fichiers intégrés et les sommes de contrôle du raccourci. Azahar simule partiellement l’installation et son enregistreur a parfois signalé une erreur après la demande de fermeture. Les journaux et les fichiers ont donc été vérifiés séparément. Le démarrage d’un jeu DS sur console réelle reste à vérifier.
 
 ## Raccourcis et bannière de la version 2.1.0
 

@@ -181,13 +181,14 @@ int main() {
     panel.game.path = "/roms/nds/Nova Hop.nds";
     panel.game.french = "Nova bondit";
     panel.game.english = "Nova Hop";
-    panel.game.id = shortcutId(panel.game.path);
+    panel.game.id = shortcutId(panel.game);
     panel.game.bytes = 8 * 1024 * 1024;
     Title sprite;
     animatedFixture(sprite);
     panel.game.icon = sprite.icon;
-    preview("nds-pack", nds);
-    panel.game.loaderReady = true;
+    panel.game.setupBytes = 3922068;
+    preview("nds-setup", nds);
+    panel.game.setupBytes = 0;
     nds.lang = {Language::French};
     preview("nds-confirm", nds);
     panel.step = ForwardStep::Result;

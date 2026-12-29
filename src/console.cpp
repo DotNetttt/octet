@@ -20,9 +20,12 @@ Error errorCode(Result result) {
     return R_FAILED(result) ? Error(result) : 0;
 }
 
-Error installShortcut(const Package& package) {
+Error installShortcut(Key target, const Package& package) {
+    // AM stores DSiWare in the TWL partition. Accept only the reviewed
+    // 00048004 application and never use the overwrite or system installer.
+    if (!matchesShortcut(target, package)) return ProtectedTitle;
     Handle handle = 0;
-    if (auto err = errorCode(AM_StartCiaInstall(MEDIATYPE_SD, &handle))) return err;
+    if (auto err = errorCode(AM_StartCiaInstall(MEDIATYPE_NAND, &handle))) return err;
     std::size_t offset = 0;
     while (offset < package.size()) {
         u32 written = 0;
@@ -42,8 +45,18 @@ Error installShortcut(const Package& package) {
 
 ConsoleService::ConsoleService()
     : initError(errorCode(amInit())),
-      sd(*this, "sdmc:", {octet_shortcut, octet_shortcut_size}, installShortcut) {}
-ConsoleService::~ConsoleService() { if (!initError) amExit(); }
+      sd(*this, "sdmc:", "romfs:", {octet_shortcut, octet_shortcut_size}, installShortcut) {}
+
+ConsoleService::~ConsoleService() {
+    if (romfsReady) romfsExit();
+    if (!initError) amExit();
+}
+
+SdForwarders* ConsoleService::forwarders() {
+    // Keep the title manager's startup independent of the bundled DS files.
+    if (!romfsReady) romfsReady = R_SUCCEEDED(romfsInit());
+    return &sd;
+}
 
 Language ConsoleService::systemLanguage() {
     if (R_FAILED(cfguInit())) return Language::English;

@@ -9,8 +9,10 @@ std::string forwardError(Error error, Locale tr) {
     case NdsInvalid: return tr("Fichier NDS invalide", "Invalid NDS file");
     case NdsPathInvalid: return tr("Chemin trop long ou invalide", "Path too long or invalid");
     case NdsIdTaken: return tr("Identifiant déjà utilisé", "Title ID already in use");
-    case NdsNoLoader: return tr("Pack YANBF requis", "YANBF pack required");
-    case NdsOutputExists: return tr("Ce CIA existe déjà", "This CIA already exists");
+    case NdsMissingData: return tr("Données intégrées indisponibles", "Bundled files unavailable");
+    case NdsNoSpace: return tr("Espace DSiWare insuffisant", "Not enough DSiWare space");
+    case NdsSdFull: return tr("Espace SD insuffisant", "Not enough SD space");
+    case NdsInvalidFile: return tr("Fichier DS existant invalide", "Invalid DS file on the SD card");
     case NdsWriteFailed: return tr("Écriture SD impossible", "Could not write to the SD card");
     case NdsNoTemplate: return tr("Lanceur indisponible", "Launcher unavailable");
     case NdsTooMany: return tr("Dossier trop grand", "Too many entries in this folder");
@@ -70,13 +72,7 @@ void App::browseFiles(const Input& in) {
             forward.error = 0;
             forward.game = {};
         } else if (forward.step == ForwardStep::Confirm) {
-            const bool direct = (in.down & X) || in.tap(10, 150, 300, 44);
-            const bool save = (in.down & A) || in.tap(10, 99, 300, 44);
-            if (!direct && !save) return;
-            if (direct && !forward.game.loaderReady) forward.error = NdsNoLoader;
-            else if (!direct && forward.game.exported) forward.error = NdsOutputExists;
-            else {
-                forward.install = direct;
+            if ((in.down & A) || in.tap(10, 149, 300, 45)) {
                 forward.error = 0;
                 forward.step = ForwardStep::Writing;
             }
@@ -123,8 +119,8 @@ void App::browseFiles(const Input& in) {
 
 void App::createForwarder() {
     if (mode != Mode::Forwarder || forward.step != ForwardStep::Writing) return;
-    forward.error = service.forwarders()->create(forward.game, forward.install);
-    if (!forward.error && forward.install) forward.changed = true;
+    forward.error = service.forwarders()->create(forward.game);
+    if (!forward.error) forward.changed = true;
     forward.step = ForwardStep::Result;
     dirty = true;
 }

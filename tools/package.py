@@ -6,11 +6,13 @@ import struct
 import wave
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
+from check_forwarder import BUNDLED, NOTICES, VENDOR, verify_demo, verify_forwarders
+
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 BUILD = ROOT / "build"
 TITLE = 0x000400000EC76100
-VERSION = (2 << 10) | (1 << 4)
+VERSION = (2 << 10) | (2 << 4)
 RELEASE = ("Octet.3dsx", "Octet.cia", "Octet.3ds", "Octet-SD.zip")
 
 
@@ -133,15 +135,9 @@ def check_launchers(from_build=False):
             check(sha256(payload).digest() == exefs[480-n*32:512-n*32], "ExeFS file checksum")
             files[name.rstrip(b"\0")] = payload
     check(files.get(b"icon") == smdh and files.get(b".code"), "CIA icon/code")
-    # The 3DSX and CIA ship the same embedded, path-free NDS launcher.
-    template = struct.pack("<IHHIIII", 0x2020, 0, 0, 0xA00, 0x350, 0xB34, 0x3AC0)
-    check(app.count(template) == 1, "Missing or duplicate NDS launcher")
-    offset = app.index(template)
-    length, = struct.unpack_from("<Q", app, offset + 24)
-    shortcut = app[offset:offset+0x3900+length+0x3AC0]
-    check(shortcut[0x3A50:0x3A5A] == b"CTR-H-ONDF" and
-          shortcut.count(b"OCTET_NDS_PATH_2_1" + bytes(238)) == 1, "Shortcut template layout")
+    shortcut = verify_forwarders(app, ncch, files[b".code"])
     if from_build:
+        verify_demo((BUILD / "test-forwarder.cia").read_bytes())
         check(shortcut == (BUILD / "shortcut.cia").read_bytes(), "Embedded launcher")
         check(smdh == (BUILD / "Octet.smdh").read_bytes(), "3DSX metadata")
         check(files.get(b"banner") == (BUILD / "Octet.bnr").read_bytes(), "HOME banner")
@@ -177,6 +173,8 @@ def verify(smdh):
         "3ds/Octet/README.txt": (ROOT / "docs/quick-start.en.txt").read_bytes(),
         "3ds/Octet/LISEZ-MOI.txt": (ROOT / "docs/quick-start.fr.txt").read_bytes(),
     }
+    for name in NOTICES:
+        expected["3ds/Octet/licenses/" + name] = (VENDOR / name).read_bytes()
     with ZipFile(DIST / "Octet-SD.zip") as sd:
         check(sorted(sd.namelist()) == sorted(expected), "SD archive layout")
         for name, payload in expected.items():
@@ -191,22 +189,24 @@ def package():
     sd = DIST / "Octet-SD.zip"
     source = DIST / "Octet-sources.zip"
     github = DIST / "Octet-GitHub.zip"
+    notices = [(VENDOR / name, "3ds/Octet/licenses/" + name) for name in NOTICES]
     archive(sd, [(DIST / "Octet.3dsx", "3ds/Octet/Octet.3dsx"),
                  (BUILD / "Octet.smdh", "3ds/Octet/Octet.smdh"),
                  (ROOT / "assets/OFL-Rubik.txt", "3ds/Octet/OFL-Rubik.txt"),
                  (ROOT / "docs/quick-start.en.txt", "3ds/Octet/README.txt"),
-                 (ROOT / "docs/quick-start.fr.txt", "3ds/Octet/LISEZ-MOI.txt")])
+                 (ROOT / "docs/quick-start.fr.txt", "3ds/Octet/LISEZ-MOI.txt")] + notices)
     paths = [ROOT / f for f in (".gitattributes", ".gitignore", ".github/workflows/checks.yml",
                                 "Makefile", "README.md", "CHANGELOG.md",
                                 "docs/quick-start.en.txt", "docs/quick-start.fr.txt")]
     for directory, patterns in {
         "assets": ("*.png", "*.rsf", "*.bin", "*.txt", "*.wav", "*.cgfx"),
-        "forwarder": ("*.c", "*.S", "*.md"), "third_party/sha-2": ("*.h", "*.c", "*.md"),
+        "forwarder": ("*.md",), "third_party/sha-2": ("*.h", "*.c", "*.md"),
         "src": ("*.cpp", "*.S"), "include": ("*.hpp", "*.h"),
         "tests": ("*.cpp", "*.hpp"), "tools": ("*.py",), "docs": ("*.png", "*.md")
     }.items():
         for pattern in patterns:
             paths.extend(sorted((ROOT / directory).glob(pattern)))
+    paths.extend(VENDOR / name for name in BUNDLED + NOTICES + ("SHA256SUMS.txt",))
     entries = [(p, "Octet/" + p.relative_to(ROOT).as_posix()) for p in paths]
     archive(source, entries)
     release = [DIST / f for f in RELEASE]

@@ -76,38 +76,38 @@ void details(Canvas& top, Canvas& c, const App& app) {
                          "The shortcut links to your file on the SD card."), Small, Muted, StartAt, 364);
 
     if (f.step == ForwardStep::Confirm) {
-        c.text(13, 15, tr("Créer le raccourci", "Create shortcut"), Lead, Text);
-        if (f.error) c.text(160, 53, forwardError(f.error, tr), Strong, Red, Center, 297);
-        else if (g.loaderReady)
-            c.text(160, 53, tr("Pack YANBF détecté", "YANBF pack detected"), Strong, p.accent, Center);
-        else c.text(160, 53, tr("Pack YANBF requis pour jouer", "YANBF required to play"), Strong, Gold, Center);
-        c.text(160, 76, g.loaderReady ? tr("Le fichier .nds sera conservé.", "The .nds file stays on the SD card.") :
-               tr("Installe bootstrap.cia et sdcard.nds.", "Install bootstrap.cia and sdcard.nds."),
-               Small, Muted, Center, 300);
-        button(c, 10, 99, 300, 44, g.exported ? p.bar : p.accent, g.exported ? Dim : Ink,
-               "A", g.exported ? tr("CIA déjà exporté", "CIA already exported") :
-                                 tr("Exporter le CIA dans /cias", "Export CIA to /cias"));
-        button(c, 10, 150, 300, 44, g.loaderReady ? p.surface : p.bar, g.loaderReady ? Text : Dim,
-               "X", tr("Installer sur le menu HOME", "Install on the HOME Menu"));
+        c.text(13, 15, tr("Installer le raccourci", "Install shortcut"), Lead, Text);
+        c.text(160, 55, tr("Ajouter cette icône au menu HOME ?", "Add this icon to the HOME Menu?"),
+               Strong, Text, Center, 300);
+        c.round(10, 75, 300, 59, 8, p.bar);
+        if (g.setupBytes) {
+            c.text(160, 92, tr("Configuration automatique", "Automatic setup"), Strong, p.accent, Center);
+            c.text(160, 115, tr.sizeText(g.setupBytes) + tr(" à ajouter sur la SD", " to add to the SD card"),
+                   Small, Muted, Center, 285);
+        } else {
+            c.text(160, 92, tr("Carte SD prête", "SD card ready"), Strong, p.accent, Center);
+            c.text(160, 115, tr("Tes fichiers DS seront conservés.", "Existing DS files will be kept."),
+                   Small, Muted, Center, 285);
+        }
+        button(c, 10, 149, 300, 45, p.accent, Ink, "A", tr("Installer", "Install"));
     } else if (f.step == ForwardStep::Writing) {
-        c.text(13, 15, tr("Création", "Creating shortcut"), Lead, Text);
-        c.text(160, 95, f.install ? tr("Installation…", "Installing…") : tr("Export du CIA…", "Exporting CIA…"),
-               Lead, p.accent, Center);
+        c.text(13, 15, tr("Installation", "Installation"), Lead, Text);
+        c.text(160, 95, g.setupBytes ? tr("Préparation de la SD…", "Preparing the SD card…") :
+               tr("Installation…", "Installing…"), Lead, p.accent, Center);
         c.text(160, 123, tr("Garde la carte SD insérée.", "Keep the SD card inserted."), Body, Muted, Center);
     } else {
         c.text(13, 15, tr("Résultat", "Result"), Lead, Text);
-        c.text(160, 57, f.error ? forwardError(f.error, tr) :
-               f.install ? tr("Raccourci installé", "Shortcut installed") : tr("CIA exporté", "CIA exported"),
-               Lead, f.error ? Red : p.accent, Center, 300);
         if (f.error) {
+            c.text(160, 57, forwardError(f.error, tr), Lead, Red, Center, 300);
             c.text(160, 85, hexCode(f.error), Small, Dim, Center);
             c.text(160, 111, tr("Vérifie la SD et réessaie.", "Check the SD card and retry."), Body, Muted, Center);
-        } else if (!f.install) {
-            pathLines(c, 89, g.output(), Text);
-            c.text(160, 133, tr("Installe ce CIA pour ajouter l’icône.", "Install this CIA to add the icon."),
+        } else {
+            c.text(160, 57, tr("Raccourci installé", "Shortcut installed"), Lead, p.accent, Center);
+            c.text(160, 88, tr("Retrouve l’icône sur le menu HOME.", "Find the icon on the HOME Menu."),
+                   Body, Text, Center, 299);
+            c.text(160, 113, tr("Gère le raccourci dans DSiWare.", "Manage the shortcut in DSiWare."),
                    Small, Muted, Center, 299);
-        } else c.text(160, 92, tr("Retrouve l’icône sur le menu HOME.", "Find the icon on the HOME Menu."),
-                      Body, Muted, Center, 299);
+        }
         button(c, 10, 151, 300, 45, p.accent, Ink, "A", tr("Parcourir la SD", "Browse SD card"));
     }
 }

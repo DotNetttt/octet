@@ -1,4 +1,4 @@
-OCTET 2.1.0  |  Nintendo 3DS + DSiWare  |  Français
+OCTET 2.2.0  |  Nintendo 3DS + DSiWare  |  Français
 
 Octet s’utilise sur une 3DS ou 2DS déjà configurée pour le homebrew.
 Choisis un seul format.
@@ -8,7 +8,7 @@ Choisis un seul format.
   Si un autre logiciel occupe cet ID, conserve-le et utilise le 3DSX.
 • Octet-SD.zip — décompresse à la racine de la SD. Dans le Homebrew
   Launcher, ouvre /3ds/Octet/Octet.3dsx. Si l’identité de l’hôte est
-  inconnue, Octet passe en lecture seule.
+  inconnue, les titres installés restent en lecture seule.
 • Octet.3ds — image de cartouche au format CCI pour émulateur compatible.
 
 L / R       Nintendo 3DS / DSiWare
@@ -31,12 +31,15 @@ actif. Les alertes restent rouges. Les réglages sont conservés dans
 RACCOURCIS NDS
 
 Dans Paramètres, choisis Créer un forwarder NDS. Sélectionne un fichier
-.nds sur la carte SD avec A ou le stylet. Appuie à nouveau sur A pour
-exporter un CIA dans /cias/ ou sur X pour installer le raccourci.
-B revient en arrière. SELECT ferme le navigateur. Installe le pack YANBF
-et bootstrap.cia avant de jouer. Guide sur https://db.universal-team.net/3ds/yanbf
-Garde le fichier .nds au même emplacement. Le raccourci apparaît dans
-l’onglet Nintendo 3DS.
+.nds avec A ou le stylet. Vérifie son nom et son chemin, puis appuie sur
+A pour installer le raccourci sur le menu HOME. B revient en arrière.
+SELECT ferme le navigateur.
+
+Octet copie les fichiers DS manquants dans /_nds/ sans connexion, même
+sur une carte vide. Tes fichiers et réglages existants sont conservés.
+Garde le fichier .nds au même emplacement. Le nouveau raccourci se gère
+dans l’onglet DSiWare. Les crédits et les liens vers les sources sont
+dans licenses/README.md.
 
 AVANT TOUTE SUPPRESSION
 

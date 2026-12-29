@@ -5,7 +5,7 @@
 
 namespace octet::test {
 
-// Original 32x32 indexed sprite shared by the preview and NDS export tests.
+// Original 32x32 indexed sprite shared by the preview and NDS forwarder tests.
 inline std::array<std::uint8_t, 0x23C0> sampleBanner() {
     std::array<std::uint8_t, 0x23C0> data{};
     auto word = [&](int p, int value) {

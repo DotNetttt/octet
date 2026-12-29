@@ -54,14 +54,11 @@ Installed sizes come from the AM service. One block is 128 KiB. Only the space r
 
 ### NDS forwarders
 
-Open **Settings → Create NDS forwarder** to add a HOME Menu shortcut for a `.nds` file on your SD card. The browser starts in `/roms/nds` when available. Choose a file with **A** or the stylus, then check its icon, name and path.
+Open **Settings → Create NDS forwarder**, choose a `.nds` file with **A** or the stylus, then check its icon, name and path. Press **A** to install the shortcut directly on the HOME Menu. **B** goes back and **SELECT** closes the browser.
 
-- **A** exports a CIA to `/cias/`. You can install it later.
-- **X** installs the shortcut directly when the YANBF launcher is available. **B** goes back and **SELECT** closes the browser.
+Octet includes the DS launch files. The first install copies missing files to `/_nds/` offline and keeps existing files and settings. No separate pack is required. Keep the `.nds` file at the displayed path. You can manage new shortcuts in the **DSiWare** tab. Octet only adds unused IDs, even when existing titles are read-only.
 
-For playback, install the [YANBF forwarder pack](https://db.universal-team.net/3ds/yanbf) including `bootstrap.cia` and the [nds-bootstrap files](https://github.com/RocketRobz/NTR_Forwarder/releases). Keep the original `.nds` at the same path. Octet refuses to replace an installed title or an existing export.
-
-The file picker was inspired by [NDSForwarder](https://github.com/MechanicalDragon0687/ndsForwarder). Octet builds its [own 3DS launcher](forwarder/README.md) using the [YANBF](https://github.com/YANBForwarder/YANBF) handoff. Shortcuts appear under **Nintendo 3DS**.
+Thanks to [MechanicalDragon0687’s NDSForwarder](https://github.com/MechanicalDragon0687/NDSForwarder) for the SD template and to [RocketRobz’s NTR Forwarder](https://github.com/RocketRobz/NTR_Forwarder) and [nds-bootstrap](https://github.com/DS-Homebrew/nds-bootstrap) for launching DS software. [How it works and source links](forwarder/README.md).
 
 ### Loading and storage
 

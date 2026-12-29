@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0
+
+- Install new NDS shortcuts directly as DSiWare from **Settings → Create NDS forwarder**. Confirm with **A** or the touch screen. The CIA export option and YANBF requirement are gone. Shortcuts created with 2.1.0 stay unchanged.
+- Set up missing DS launch files offline on first use. Check available space and keep existing files, configuration, games and saves intact.
+- Keep localized titles and animated DSi banners where available. Check the selected file and installed IDs again before installation.
+- Use the SD template from [NDSForwarder](https://github.com/MechanicalDragon0687/NDSForwarder) and bundle [NTR Forwarder](https://github.com/RocketRobz/NTR_Forwarder) with [nds-bootstrap](https://github.com/DS-Homebrew/nds-bootstrap). See [versions and sources](third_party/nds-forwarder/README.md).
+
 ## 2.1.0
 
 - Add **Settings → Create NDS forwarder**. Browse the SD card, review the name and icon of a DS file, then export a CIA or install a 3DS shortcut directly. Playback uses the [YANBF forwarder pack](https://db.universal-team.net/3ds/yanbf). The workflow was inspired by [NDSForwarder](https://github.com/MechanicalDragon0687/ndsForwarder).

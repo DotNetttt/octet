@@ -1,8 +1,15 @@
-# Octet 2.1.0 verification
+# Octet 2.2.0 verification
 
 [English README](../README.md) · [Essais en français](ESSAIS.md)
 
 **Scope.** Tests ran on the host and in an isolated portable installation of Azahar 2127.1.1. All deletion targets were synthetic entries built for this test. No personal emulator profiles, installed games or physical consoles were used. The behavior of real NAND storage, hardware permissions and authentic DSiWare remains unverified.
+
+## Direct NDS installation in 2.2.0
+
+- Tests used the original Nova Hop sprite and a synthetic DS header. The 3DSX and the installed Octet CIA each started with no `/_nds/` directory on the virtual SD card. Both copied six files matching the bundled components byte for byte. The resulting 192,000-byte applications appeared in the emulated DSiWare area under `00048004`.
+- The CCI test supplied a custom `ntr_forwarder.ini` and an existing set of programs. The configuration was unchanged. Each installed shortcut contained the selected SD path and expected game code. The virtual SD card contained no exported CIA or leftover staging file.
+- The package verifier checks the version (2080), shared launcher and RomFS contents. The synthetic install callback also verifies the target ID, banner CRCs, header CRC and content metadata independently of the console service.
+- Azahar marks the import service as partially implemented. Recorded sessions sometimes ended with a host error after the APT close request. Logs and files were checked independently. Launching DS software from a physical HOME Menu remains untested.
 
 ## Shortcuts and banner in 2.1.0
 
@@ -54,7 +61,7 @@ Run `make tests`. The C++ service double makes no calls to a console. Fourteen s
 - French and English names, UTF-16, number formatting, six color pairs, preference migration and malformed files.
 - SMDH pixels, DS icon tiles and DSi banner sequences. Tests cover palette changes, both flips, time wrap, all 64 steps, truncated buffers, static fallback and skipping off-screen updates.
 - 15,000 navigation steps, page selection, independent tabs, sorted views, group failures, stale metadata and loading a page before the background reads finish.
-- NDS browsing, invalid paths and section sizes, changed files, ID conflicts, missing helpers, cancellation, export without replacement and a recording installer. The launcher test checks localized SMDH metadata and icons.
+- NDS browsing, path and section bounds, file changes, ID conflicts, missing assets, low space, cancellation and direct installation. The tests compare animated, static and fallback icons, check the selected medium and confirm that existing files survive partial setup.
 - Release before confirmation, wrong chords, interrupted holds, touch input, sleep, cancellation and stopping between entries.
 - Host changes, target replacement, version, type or size changes, unknown identity, service errors, missing media and a supposedly deleted title still in the new inventory.
 
@@ -98,7 +105,7 @@ For both paths, the ID, medium, size, version, title type and active program are
 | `0x0C7E0005` | Inconsistent title ID or size |
 | `0x0C7E0006` | SD card absent |
 
-Forwarder errors use the range `0x0C7E0101` through `0x0C7E010A`. See [the error definitions](../include/forwarder.hpp). Other errors come from console services. Record the displayed ID and code before closing the report.
+Forwarder errors use the range `0x0C7E0101` through `0x0C7E010C`. See [the error definitions](../include/forwarder.hpp). Other errors come from console services. Record the displayed ID and code before closing the report.
 
 ## Packaging
 
